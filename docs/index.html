@@ -86,8 +86,54 @@
   <p><b>BrainTRACE v2</b> scores brain MRI reading from initial triage to a written longitudinal report. On the same 35 patients, 3D volumes and code bring no significant first-reading gain for four of five frontier models, and <b>BrainReader</b> raises all five by 21 to 26 points.</p>
 </div>
 
+
+<section class="rp-sec">
+  <div class="wide">
+    <div class="replay" id="replay" aria-label="Replay of a complete reading by an agent with BrainReader on one public glioma patient with six follow-up studies: the agent views slices, segments the tumour in every study, finds lesion candidates, compares study 5 with study 6, writes its report, and answers the general and disease-specific questions.">
+      <div class="rp-top">
+        <div class="rp-stages">
+          <span class="rp-stage" data-stage="A">A · First reading</span>
+          <span class="rp-stage" data-stage="B">B · General questions</span>
+          <span class="rp-stage" data-stage="C">C · Disease-specific</span>
+        </div>
+        <span class="rp-clock">0:19</span>
+      </div>
+      <div class="rp-body">
+        <div class="rp-view"></div>
+        <div class="rp-side">
+          <div class="rp-agent">Qwen3.5-397B + BrainReader</div>
+          <div class="rp-log" aria-live="off"></div>
+        </div>
+      </div>
+      <div class="rp-visits">
+          <div class="rp-visit" data-visit="1"><img src="static/img/demo/visit1.webp" alt="Study 1"><span>Day 0</span></div>
+          <div class="rp-visit" data-visit="2"><img src="static/img/demo/visit2.webp" alt="Study 2"><span>Day 101</span></div>
+          <div class="rp-visit" data-visit="3"><img src="static/img/demo/visit3.webp" alt="Study 3"><span>Day 192</span></div>
+          <div class="rp-visit" data-visit="4"><img src="static/img/demo/visit4.webp" alt="Study 4"><span>Day 281</span></div>
+          <div class="rp-visit" data-visit="5"><img src="static/img/demo/visit5.webp" alt="Study 5"><span>Day 376</span></div>
+          <div class="rp-visit" data-visit="6"><img src="static/img/demo/visit6.webp" alt="Study 6"><span>Day 467</span></div>
+      </div>
+      <div class="rp-ctrl">
+        <button type="button" class="rp-prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="rp-play" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+        <button type="button" class="rp-next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="rp-ticks"></div>
+      </div>
+    </div>
+    <p class="rp-note">A real, unedited run on a public MU-Glioma-Post patient, replayed faster than real time. File paths are shortened.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Abstract</h2>
+    <p>Radiologists read brain MRIs through a sequence of visual judgments across patient visits and synthesize their findings into a written report. However, existing vision-language model (VLM) benchmarks only ask isolated questions on preselected 2D slices, while medical agent benchmarks restrict brain tasks to tumor cohorts and omit written reports. To bridge these gaps, we introduce BrainTRACE v2, the first benchmark to evaluate clinical brain MRI reading from initial triage to fact-scored longitudinal reports. Co-designed with physicians across 18 datasets, BrainTRACE v2 unites routine clinical scans, including normal studies, with annotated disease cohorts across 10,262 single-step questions and 35 multi-visit complete readings. Alongside the benchmark, we propose BrainReader, a radiology agentic harness with 18 specialist tools and 25 clinical reading skills. Evaluating the same frontier models on the same patients across 2D slices, a base 3D coding agent, and BrainReader reveals a clear capability gap. Frontier VLMs on 2D slices fail on over half of longitudinal reports. Crucially, granting 3D volumes and Python in a base agent brings no significant first-reading gain for four of five frontier models, proving that raw 3D access and general coding are not enough. Equipped with BrainReader, all five models jump by 21 to 26 points in first-reading accuracy, enabling open-weight models to decisively outperform closed-source frontier VLMs. We will release the benchmark, evaluation suite, and BrainReader.</p>
+  </div>
+</section>
+
+<section class="tight">
 <div class="wide">
-  <figure>
+  <figure style="margin-top:0">
     <picture>
       <source srcset="static/img/reading.webp" type="image/webp">
       <img src="static/img/reading.png" width="2400" height="1524" alt="A complete reading with BrainReader on one glioma patient. Six follow-up studies over 467 days are shown with two of four sequences. The agent browses, segments, measures, inspects, compares and revisits the visits. The reading has three stages, each locked on submission: the first reading with the report, the general questions, and the disease-specific questions.">
@@ -95,12 +141,6 @@
     <figcaption>A complete reading with BrainReader on one patient: six follow-up studies of a glioma patient over 467 days (MU-Glioma-Post). Tool outputs are redrawn for display.</figcaption>
   </figure>
 </div>
-
-<section>
-  <div class="col">
-    <h2>Abstract</h2>
-    <p>Radiologists read brain MRIs through a sequence of visual judgments across patient visits and synthesize their findings into a written report. However, existing vision-language model (VLM) benchmarks only ask isolated questions on preselected 2D slices, while medical agent benchmarks restrict brain tasks to tumor cohorts and omit written reports. To bridge these gaps, we introduce BrainTRACE v2, the first benchmark to evaluate clinical brain MRI reading from initial triage to fact-scored longitudinal reports. Co-designed with physicians across 18 datasets, BrainTRACE v2 unites routine clinical scans, including normal studies, with annotated disease cohorts across 10,262 single-step questions and 35 multi-visit complete readings. Alongside the benchmark, we propose BrainReader, a radiology agentic harness with 18 specialist tools and 25 clinical reading skills. Evaluating the same frontier models on the same patients across 2D slices, a base 3D coding agent, and BrainReader reveals a clear capability gap. Frontier VLMs on 2D slices fail on over half of longitudinal reports. Crucially, granting 3D volumes and Python in a base agent brings no significant first-reading gain for four of five frontier models, proving that raw 3D access and general coding are not enough. Equipped with BrainReader, all five models jump by 21 to 26 points in first-reading accuracy, enabling open-weight models to decisively outperform closed-source frontier VLMs. We will release the benchmark, evaluation suite, and BrainReader.</p>
-  </div>
 </section>
 
 <section class="wash">
@@ -379,5 +419,6 @@ document.getElementById('copy-bib').addEventListener('click', function () {
   }, { threshold: 0.4 }).observe(demo);
 })();
 </script>
+<script src="static/js/replay.js"></script>
 </body>
 </html>
