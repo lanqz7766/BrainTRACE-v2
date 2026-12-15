@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI</title>
+<meta name="description" content="BrainTRACE v2 evaluates brain MRI reading from initial triage to a fact-scored longitudinal report: 18 datasets, 10,262 single-step questions and 35 multi-visit complete readings, with BrainReader, a radiology agentic harness.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI">
+<meta property="og:description" content="A benchmark of brain MRI reading from initial triage to a fact-scored longitudinal report, and BrainReader, a radiology agentic harness.">
+<meta property="og:url" content="https://lanqz7766.github.io/BrainTRACE-v2/">
+<meta property="og:image" content="https://lanqz7766.github.io/BrainTRACE-v2/static/img/og_image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="citation_title" content="BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI">
+<meta name="citation_author" content="Lan, Qizhen">
+<meta name="citation_author" content="Zhang, Hang">
+<meta name="citation_author" content="Guan, Xiangchen">
+<meta name="citation_author" content="Duan, Jingwei">
+<meta name="citation_author" content="Zhao, Yao">
+<meta name="citation_author" content="Fan, Mengchen">
+<meta name="citation_author" content="Chen, Ruiqi">
+<meta name="citation_author" content="Cao, Shuheng">
+<meta name="citation_author" content="Xiao, Xi">
+<meta name="citation_author" content="He, Liang">
+<meta name="citation_author" content="Wang, Yanshan">
+<meta name="citation_author" content="Jiang, Xiaoqian">
+<meta name="citation_publication_date" content="2026">
+<!-- TODO: add citation_arxiv_id and citation_pdf_url once the arXiv identifier exists -->
+
+<link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header>
+  <h1>BrainTRACE v2
+    <span>Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI</span>
+  </h1>
+  <div class="venue">Preprint 2026</div>
+  <p class="authors">
+    <span>Qizhen Lan<sup>1</sup></span>
+    <span>Hang Zhang<sup>2</sup></span>
+    <span>Xiangchen Guan<sup>3</sup></span>
+    <span>Jingwei Duan<sup>4</sup></span>
+    <span>Yao Zhao<sup>4</sup></span>
+    <span>Mengchen Fan<sup>5</sup></span>
+    <span>Ruiqi Chen<sup>6</sup></span>
+    <span>Shuheng Cao<sup>7</sup></span>
+    <span>Xi Xiao<sup>5</sup></span>
+    <span>Liang He<sup>8</sup></span>
+    <span>Yanshan Wang<sup>2</sup></span>
+    <span>Xiaoqian Jiang<sup>1</sup></span>
+  </p>
+  <p class="affils">
+    <span><sup>1</sup>UTHealth Houston</span>
+    <span><sup>2</sup>University of Pittsburgh</span>
+    <span><sup>3</sup>Amazon</span>
+    <span><sup>4</sup>The University of Texas MD Anderson Cancer Center</span>
+    <span><sup>5</sup>University of Alabama at Birmingham</span>
+    <span><sup>6</sup>University of Michigan</span>
+    <span><sup>7</sup>University of California, San Diego</span>
+    <span><sup>8</sup>ETH Zurich</span>
+  </p>
+
+  <nav class="buttons" aria-label="Paper links">
+    <!-- TODO: replace href with the arXiv URL -->
+    <a class="btn" href="#" data-pending>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8.5 12v1.5h7V12h-7zm0 3.5V17h7v-1.5h-7z"/></svg>Paper</a>
+    <a class="btn" href="https://github.com/lanqz7766/BrainTRACE-v2">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
+    <a class="btn" href="#bibtex">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-1-1.6c1.3-.7 2-1.6 2.1-2.4H7V7zm7 0h4v4c0 3-1.5 5-4 6l-1-1.6c1.3-.7 2-1.6 2.1-2.4H14V7z"/></svg>BibTeX</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="tldr col">
+  <p><b>BrainTRACE v2</b> scores brain MRI reading from initial triage to a written longitudinal report. On the same 35 patients, 3D volumes and code bring no significant first-reading gain for four of five frontier models, and <b>BrainReader</b> raises all five by 21 to 26 points.</p>
+</div>
+
+<div class="wide">
+  <figure>
+    <picture>
+      <source srcset="static/img/reading.webp" type="image/webp">
+      <img src="static/img/reading.png" width="2400" height="1524" alt="A complete reading with BrainReader on one glioma patient. Six follow-up studies over 467 days are shown with two of four sequences. The agent browses, segments, measures, inspects, compares and revisits the visits. The reading has three stages, each locked on submission: the first reading with the report, the general questions, and the disease-specific questions.">
+    </picture>
+    <figcaption>A complete reading with BrainReader on one patient: six follow-up studies of a glioma patient over 467 days (MU-Glioma-Post). Tool outputs are redrawn for display.</figcaption>
+  </figure>
+</div>
+
+<section>
+  <div class="col">
+    <h2>Abstract</h2>
+    <p>Radiologists read brain MRIs through a sequence of visual judgments across patient visits and synthesize their findings into a written report. However, existing vision-language model (VLM) benchmarks only ask isolated questions on preselected 2D slices, while medical agent benchmarks restrict brain tasks to tumor cohorts and omit written reports. To bridge these gaps, we introduce BrainTRACE v2, the first benchmark to evaluate clinical brain MRI reading from initial triage to fact-scored longitudinal reports. Co-designed with physicians across 18 datasets, BrainTRACE v2 unites routine clinical scans, including normal studies, with annotated disease cohorts across 10,262 single-step questions and 35 multi-visit complete readings. Alongside the benchmark, we propose BrainReader, a radiology agentic harness with 18 specialist tools and 25 clinical reading skills. Evaluating the same frontier models on the same patients across 2D slices, a base 3D coding agent, and BrainReader reveals a clear capability gap. Frontier VLMs on 2D slices fail on over half of longitudinal reports. Crucially, granting 3D volumes and Python in a base agent brings no significant first-reading gain for four of five frontier models, proving that raw 3D access and general coding are not enough. Equipped with BrainReader, all five models jump by 21 to 26 points in first-reading accuracy, enabling open-weight models to decisively outperform closed-source frontier VLMs. We will release the benchmark, evaluation suite, and BrainReader.</p>
+  </div>
+</section>
+
+<section class="wash">
+  <div class="wide split">
+    <div>
+      <h2>Six levels, from recognizing a sequence to writing the report</h2>
+      <p>Levels 1 to 5 hold 10,262 single-step questions of 45 types on 5,483 patients: recognition, single-study findings, two-study comparison, multi-visit course and working diagnosis.</p>
+      <p>Level 6 holds 35 complete readings. The model locks its full report before any question appears, and commits to a working diagnosis before it sees the disease-specific questions.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Source (datasets)</th><th>Patients</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Routine population (1)</th><td>83,425</td></tr>
+            <tr><th scope="row">Glioma (5)</th><td>1,459</td></tr>
+            <tr><th scope="row">Metastasis (2)</th><td>500</td></tr>
+            <tr><th scope="row">Demyelination (2)</th><td>105</td></tr>
+            <tr><th scope="row">Vestibular schwannoma (1)</th><td>191</td></tr>
+            <tr><th scope="row">Infarct (3)</th><td>2,195</td></tr>
+            <tr><th scope="row">Small vessel disease (2)</th><td>242</td></tr>
+            <tr><th scope="row">Cortical dysplasia (1)</th><td>170</td></tr>
+            <tr><th scope="row">Quality, calibration (1)</th><td>148</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figure>
+      <picture>
+        <source srcset="static/img/levels.webp" type="image/webp">
+        <img src="static/img/levels.png" loading="lazy" width="1600" height="1619" alt="The six reading levels of BrainTRACE v2 drawn as a tree. Level 1 recognition, level 2 single-study findings, level 3 two-study comparison, level 4 multi-visit course, level 5 working diagnosis and level 6 complete reading, with the 45 question types as leaves.">
+      </picture>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wide">
+    <div class="col" style="padding:0;margin-left:0">
+      <h2>The same models, the same patients, three settings</h2>
+      <p>Five frontier models read the same 35 patients three times. Only what the model can see and use changes.</p>
+    </div>
+    <div class="method-grid">
+      <div class="demo" id="demo" data-stage="0">
+        <div class="demo-tabs" role="group" aria-label="Setting">
+          <button type="button" data-stage="0">Fixed slices</button>
+          <button type="button" data-stage="1">Base agent</button>
+          <button type="button" data-stage="2">BrainReader</button>
+        </div>
+        <div class="acc" role="img" aria-label="First-reading accuracy of five models on 35 complete readings in three settings. Fixed slices: Qwen3.5-397B 51.7, DeepSeek V4.1 Flash 54.8, GPT-6.1 Sol 55.1, Claude Opus 5.5 60.6, Gemini 3.8 Flash 55.8 percent. Base agent: 52.1, 54.5, 68.2, 61.0 and 54.5 percent. BrainReader: 76.0, 80.5, 79.5, 81.5 and 81.8 percent.">
+          <div class="m" style="--a:51.7;--b:52.1;--c:76.0">
+            <div class="bar"><span class="fill"><em><i>51.7</i><i>52.1</i><i>76.0</i></em></span></div>
+            <div class="name">Qwen3.5<br>397B</div>
+          </div>
+          <div class="m" style="--a:54.8;--b:54.5;--c:80.5">
+            <div class="bar"><span class="fill"><em><i>54.8</i><i>54.5</i><i>80.5</i></em></span></div>
+            <div class="name">DeepSeek<br>V4.1 Flash</div>
+          </div>
+          <div class="m" style="--a:55.1;--b:68.2;--c:79.5">
+            <div class="bar"><span class="fill"><em><i>55.1</i><i>68.2</i><i>79.5</i></em></span></div>
+            <div class="name">GPT-6.1<br>Sol</div>
+          </div>
+          <div class="m" style="--a:60.6;--b:61.0;--c:81.5">
+            <div class="bar"><span class="fill"><em><i>60.6</i><i>61.0</i><i>81.5</i></em></span></div>
+            <div class="name">Claude<br>Opus 5.5</div>
+          </div>
+          <div class="m" style="--a:55.8;--b:54.5;--c:81.8">
+            <div class="bar"><span class="fill"><em><i>55.8</i><i>54.5</i><i>81.8</i></em></span></div>
+            <div class="name">Gemini<br>3.8 Flash</div>
+          </div>
+        </div>
+        <p class="demo-note">First-reading accuracy (%) on the 35 complete readings.</p>
+      </div>
+      <ol class="steps">
+        <li data-stage="0">
+          <span class="num">01</span>
+          <div>
+            <h3>Fixed slices</h3>
+            <p>The model is a VLM that views fixed 2D slices of every visit.</p>
+          </div>
+        </li>
+        <li data-stage="1">
+          <span class="num">02</span>
+          <div>
+            <h3>Base agent</h3>
+            <p>The model gets the 3D volumes, a shell, Python and an image viewer.</p>
+          </div>
+        </li>
+        <li data-stage="2">
+          <span class="num">03</span>
+          <div>
+            <h3>BrainReader</h3>
+            <p>A model-agnostic harness adds 18 tools, including volume viewing, cross-visit alignment, and 3D lesion segmentation and measurement, with a one-page guide of 25 reading skills.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="wash">
+  <div class="wide">
+    <h2>3D volumes and code alone are not enough</h2>
+    <p class="lead">3D volumes and code bring no significant first-reading gain for four of the five models, while BrainReader raises all five by 21 to 26 points. With BrainReader, the two open-weight models (76.0% and 80.5%) exceed the three closed-source models on fixed slices (55.1 to 60.6%).</p>
+
+    <div class="table-wrap">
+      <table>
+        <caption>Complete readings of 35 test patients, accuracy (%). First reading, general questions and disease-specific are the three stages of a reading. Critical facts and pass score the free-text report. Qwen3.5-397B rows are the mean of three runs. Bold marks the best setting per model.</caption>
+        <thead>
+          <tr><th>Setting</th><th>First reading</th><th>General questions</th><th>Disease-specific</th><th>Critical facts</th><th>Pass</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="6">Qwen3.5-397B</th></tr>
+          <tr><th scope="row">Fixed slices</th><td>51.7</td><td>63.1</td><td>57.6</td><td>78.5</td><td>42.9</td></tr>
+          <tr><th scope="row">Base agent</th><td>52.1</td><td>62.3</td><td>59.5</td><td>76.3</td><td>35.2</td></tr>
+          <tr class="ours"><th scope="row">BrainReader</th><td><b>76.0</b></td><td><b>76.9</b></td><td><b>71.9</b></td><td><b>89.3</b></td><td><b>58.1</b></td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="6">DeepSeek V4.1 Flash</th></tr>
+          <tr><th scope="row">Fixed slices</th><td>54.8</td><td>67.6</td><td>71.4</td><td>81.6</td><td>48.6</td></tr>
+          <tr><th scope="row">Base agent</th><td>54.5</td><td>68.9</td><td>68.6</td><td>81.2</td><td>42.9</td></tr>
+          <tr class="ours"><th scope="row">BrainReader</th><td><b>80.5</b></td><td><b>80.3</b></td><td><b>72.9</b></td><td><b>90.4</b></td><td><b>68.6</b></td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="6">GPT-6.1 Sol</th></tr>
+          <tr><th scope="row">Fixed slices</th><td>55.1</td><td>70.5</td><td>70.0</td><td>82.0</td><td>45.7</td></tr>
+          <tr><th scope="row">Base agent</th><td>68.2</td><td>77.0</td><td>74.3</td><td>86.5</td><td>57.1</td></tr>
+          <tr class="ours"><th scope="row">BrainReader</th><td><b>79.5</b></td><td><b>81.6</b></td><td><b>77.1</b></td><td><b>91.0</b></td><td><b>65.7</b></td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="6">Claude Opus 5.5</th></tr>
+          <tr><th scope="row">Fixed slices</th><td>60.6</td><td>71.3</td><td>74.3</td><td>81.0</td><td>45.7</td></tr>
+          <tr><th scope="row">Base agent</th><td>61.0</td><td>75.8</td><td><b>81.4</b></td><td>87.5</td><td>57.1</td></tr>
+          <tr class="ours"><th scope="row">BrainReader</th><td><b>81.5</b></td><td><b>82.8</b></td><td><b>81.4</b></td><td><b>92.8</b></td><td><b>74.3</b></td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="6">Gemini 3.8 Flash</th></tr>
+          <tr><th scope="row">Fixed slices</th><td>55.8</td><td>70.5</td><td><b>78.6</b></td><td>78.3</td><td>40.0</td></tr>
+          <tr><th scope="row">Base agent</th><td>54.5</td><td>68.9</td><td>72.9</td><td>78.9</td><td>42.9</td></tr>
+          <tr class="ours"><th scope="row">BrainReader</th><td><b>81.8</b></td><td><b>83.2</b></td><td><b>78.6</b></td><td><b>92.7</b></td><td><b>65.7</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pair">
+      <figure>
+        <img src="static/img/results.svg" loading="lazy" alt="Complete readings. Panel a: accuracy of the scored answers at each level and the share of critical facts stated correctly in the report, as means over the five models with single models as dots, for fixed slices, base agent and BrainReader. Panel b: share of reports that pass under each of three judges and under their majority.">
+      </figure>
+      <figure>
+        <img src="static/img/patients.svg" loading="lazy" alt="Share of patients with every scored answer correct at all levels up to the one shown, on the 35 complete readings, as bars for BrainReader and as lines for the base agent and fixed slices. The last step also requires the report to pass.">
+        <figcaption>Patients with every answer correct, level by level.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wide">
+    <div class="col" style="padding:0;margin-left:0">
+      <h2>On fixed slices, the best of 18 VLMs reaches 61.6%</h2>
+      <p>The 10,262 single-step questions are answered from fixed slices by 18 models. Choosing the most common reference answer of each task card gives 42.1%.</p>
+    </div>
+    <div class="pair">
+      <div class="table-wrap">
+        <table>
+          <caption>Fixed-slice accuracy (%) on the test split. Acc. is overall accuracy and Bal. is balanced accuracy. Bold marks the best value.</caption>
+          <thead>
+            <tr><th>Model</th><th>Acc.</th><th>Bal.</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Random choice</th><td>23.8</td><td>25.5</td></tr>
+            <tr><th scope="row">Majority baseline</th><td>42.1</td><td>37.2</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Open-weight general VLMs</th></tr>
+            <tr><th scope="row">Gemma 4 31B</th><td>58.0</td><td>54.4</td></tr>
+            <tr><th scope="row">DeepSeek V4.1 Flash</th><td>51.9</td><td>52.0</td></tr>
+            <tr><th scope="row">Qwen3.5-397B</th><td>50.6</td><td>50.2</td></tr>
+            <tr><th scope="row">Muse Glimmer 30B</th><td>48.4</td><td>44.4</td></tr>
+            <tr><th scope="row">Qwen3.8-27B</th><td>46.5</td><td>47.1</td></tr>
+            <tr><th scope="row">GLM-4.6V</th><td>44.8</td><td>44.7</td></tr>
+            <tr><th scope="row">InternVL3.5-38B</th><td>44.3</td><td>46.4</td></tr>
+            <tr><th scope="row">Mistral Small 3.2 24B</th><td>42.8</td><td>42.1</td></tr>
+            <tr><th scope="row">Qwen3-VL-30B-A3B</th><td>41.8</td><td>44.2</td></tr>
+            <tr><th scope="row">Qwen2.5-VL-32B</th><td>39.8</td><td>38.2</td></tr>
+            <tr><th scope="row">Qwen3-VL-8B</th><td>39.3</td><td>41.8</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Open-weight medical VLMs</th></tr>
+            <tr><th scope="row">HuatuoGPT-3-27B</th><td>47.7</td><td>48.3</td></tr>
+            <tr><th scope="row">MedGemma 27B</th><td>40.5</td><td>40.2</td></tr>
+            <tr><th scope="row">Lingshu 32B</th><td>36.7</td><td>38.4</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Closed-source VLMs</th></tr>
+            <tr><th scope="row">Gemini 3.8 Flash</th><td><b>61.6</b></td><td><b>60.7</b></td></tr>
+            <tr><th scope="row">Claude Opus 5.5</th><td>61.1</td><td>60.3</td></tr>
+            <tr><th scope="row">GPT-6.1 Sol</th><td>58.8</td><td>56.3</td></tr>
+            <tr><th scope="row">GPT-6-luna</th><td>57.6</td><td>56.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+        <picture>
+          <source srcset="static/img/cases.webp" type="image/webp">
+          <img src="static/img/cases.png" loading="lazy" width="2100" height="1545" alt="Single-step questions that most models answered correctly or missed, one row per question type, with image tiles from public datasets, the reference answer, the number of the 18 models that matched it, and the answers of the five highest models.">
+        </picture>
+        <figcaption>Questions that most of the 18 models answered correctly or missed. Tiles are from public datasets.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="bibtex" class="wash">
+  <div class="col">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button type="button" id="copy-bib">Copy</button>
+<!-- TODO: add the arXiv identifier (eprint, archivePrefix) once it exists -->
+<pre id="bib-text">@article{lan2026braintracev2,
+  title   = {BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI},
+  author  = {Lan, Qizhen and Zhang, Hang and Guan, Xiangchen and Duan, Jingwei and Zhao, Yao and Fan, Mengchen and Chen, Ruiqi and Cao, Shuheng and Xiao, Xi and He, Liang and Wang, Yanshan and Jiang, Xiaoqian},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="col">
+    <p>BrainTRACE v2 is built on <a href="https://huggingface.co/datasets/Forithmus/MR-RATE">MR-RATE</a> and 17 public datasets, each cited in the paper. We thank their providers. Source images and reports stay with the original datasets and their access terms.</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('copy-bib').addEventListener('click', function () {
+  var button = this;
+  var text = document.getElementById('bib-text').textContent;
+  function done(label) {
+    button.textContent = label;
+    setTimeout(function () { button.textContent = 'Copy'; }, 1600);
+  }
+  if (!navigator.clipboard) { done('Select and copy'); return; }
+  navigator.clipboard.writeText(text).then(
+    function () { done('Copied'); },
+    function () { done('Select and copy'); }
+  );
+});
+(function () {
+  var demo = document.getElementById('demo');
+  if (!demo) return;
+  var steps = document.querySelectorAll('.steps li');
+  var tabs = demo.querySelectorAll('.demo-tabs button');
+  var hold = [2200, 2200, 4200];
+  var timer = null, auto = true;
+  function show(stage) {
+    demo.dataset.stage = stage;
+    tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.stage == stage); });
+    steps.forEach(function (li) { li.classList.toggle('active', li.dataset.stage == stage); });
+  }
+  function play(stage) {
+    show(stage);
+    timer = setTimeout(function () { play((stage + 1) % 3); }, hold[stage]);
+  }
+  function pick(stage) { auto = false; clearTimeout(timer); show(stage); }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { pick(+t.dataset.stage); }); });
+  steps.forEach(function (li) { li.addEventListener('click', function () { pick(+li.dataset.stage); }); });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { show(2); return; }
+  show(0);
+  new IntersectionObserver(function (entries) {
+    clearTimeout(timer);
+    if (auto && entries[0].isIntersecting) play(+demo.dataset.stage);
+  }, { threshold: 0.4 }).observe(demo);
+})();
+</script>
+</body>
+</html>
