@@ -87,40 +87,14 @@
 </div>
 
 
-<section class="rp-sec">
+<section class="sc-sec">
   <div class="wide">
-    <div class="replay" id="replay" aria-label="Replay of a complete reading by an agent with BrainReader on one public glioma patient with six follow-up studies: the agent views slices, segments the tumour in every study, finds lesion candidates, compares study 5 with study 6, writes its report, and answers the general and disease-specific questions.">
-      <div class="rp-top">
-        <div class="rp-stages">
-          <span class="rp-stage" data-stage="A">A · First reading</span>
-          <span class="rp-stage" data-stage="B">B · General questions</span>
-          <span class="rp-stage" data-stage="C">C · Disease-specific</span>
-        </div>
-        <span class="rp-clock">0:19</span>
-      </div>
-      <div class="rp-body">
-        <div class="rp-view"></div>
-        <div class="rp-side">
-          <div class="rp-agent">Qwen3.5-397B + BrainReader</div>
-          <div class="rp-log" aria-live="off"></div>
-        </div>
-      </div>
-      <div class="rp-visits">
-          <div class="rp-visit" data-visit="1"><img src="static/img/demo/visit1.webp" alt="Study 1"><span>Day 0</span></div>
-          <div class="rp-visit" data-visit="2"><img src="static/img/demo/visit2.webp" alt="Study 2"><span>Day 101</span></div>
-          <div class="rp-visit" data-visit="3"><img src="static/img/demo/visit3.webp" alt="Study 3"><span>Day 192</span></div>
-          <div class="rp-visit" data-visit="4"><img src="static/img/demo/visit4.webp" alt="Study 4"><span>Day 281</span></div>
-          <div class="rp-visit" data-visit="5"><img src="static/img/demo/visit5.webp" alt="Study 5"><span>Day 376</span></div>
-          <div class="rp-visit" data-visit="6"><img src="static/img/demo/visit6.webp" alt="Study 6"><span>Day 467</span></div>
-      </div>
-      <div class="rp-ctrl">
-        <button type="button" class="rp-prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button type="button" class="rp-play" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-        <button type="button" class="rp-next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="rp-ticks"></div>
-      </div>
+    <div class="scene" id="scene" data-phase="0" role="img" aria-label="A concept animation of one complete reading on a public glioma patient with six follow-up MRI studies. Each study is drawn as a stack of 22 real axial slices. The agent browses the current volume, segments the tumour in every study, compares the last two studies, and then locks its report and answers.">
+      <div class="sc-world"></div>
+      <div class="sc-locks" aria-hidden="true"><span>A · First reading</span><span>B · General questions</span><span>C · Disease-specific</span></div>
+      <div class="sc-cap" aria-hidden="true"><b>01</b><span>Browse the volume</span></div>
+      <div class="sc-dots"></div>
     </div>
-    <p class="rp-note">A real, unedited run on a public MU-Glioma-Post patient, replayed faster than real time. File paths are shortened.</p>
   </div>
 </section>
 
@@ -419,6 +393,6 @@ document.getElementById('copy-bib').addEventListener('click', function () {
   }, { threshold: 0.4 }).observe(demo);
 })();
 </script>
-<script src="static/js/replay.js"></script>
+<script src="static/js/scene.js"></script>
 </body>
 </html>
