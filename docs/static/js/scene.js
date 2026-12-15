@@ -1,90 +1,175 @@
-// Concept scene of one complete reading. The volumes are the six real visits of a public MU-Glioma-Post patient
-// (post-contrast T1, 22 axial levels each) with the dataset's own tumour masks. The volumes in the labels are the
-// enhancing volumes the agent measured with segment() in a real BrainReader run on this patient.
+// Point-cloud scene of one complete reading. Points are sampled from the six real visits of a public
+// MU-Glioma-Post patient (brain surface and internal edges of post-contrast T1, and the dataset's own tumour masks).
+// The volumes under each visit are the enhancing volumes the agent measured with segment() in a real BrainReader run.
 (function () {
   var scene = document.getElementById('scene');
   if (!scene) return;
-  var world = scene.querySelector('.sc-world');
-  var N = 22, DAY = [0, 101, 192, 281, 376, 467], ML = [27.6, 31.2, 6.6, 25.1, 5.5, 1.8];
-  var CAP = ['Browse the volume', 'Segment every visit', 'Compare the last two visits', 'One report across six visits'];
-  var vols = [];
+  var cv = scene.querySelector('canvas'), cx = cv.getContext('2d');
+  var cap = scene.querySelector('.sc-cap span'), num = scene.querySelector('.sc-cap b'), dots = scene.querySelector('.sc-dots');
+  var DAY = [0, 101, 192, 281, 376, 467], ML = [27.6, 31.2, 6.6, 25.1, 5.5, 1.8];
+  var CAP = ['Browse the volume', 'Segment the tumour', 'Follow six visits', 'Compare the last two', 'Lock the report, then answer'];
+  var DUR = [5200, 4200, 5600, 4600, 6400];
+  var RINGS = ['A  First reading', 'B  General questions', 'C  Disease-specific'];
+  var TCOL = { 1: [168, 56, 16], 2: [212, 113, 48], 3: [255, 128, 52] };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  for (var v = 1; v <= 6; v++) {
-    var vol = document.createElement('div');
-    vol.className = 'vol'; vol.style.setProperty('--v', v);
-    var spin = document.createElement('div'); spin.className = 'spin';
-    for (var i = 0; i < N; i++) {
-      var sl = document.createElement('div');
-      sl.className = i === 8 ? 'sl key' : 'sl'; sl.style.setProperty('--i', i);
-      sl.innerHTML = '<i class="b" style="background-image:url(static/img/vol/brain' + v + '.webp)"></i>' +
-                     '<i class="t" style="background-image:url(static/img/vol/tumor' + v + '.webp)"></i>';
-      spin.appendChild(sl);
-    }
-    var cut = document.createElement('div'); cut.className = 'cut'; spin.appendChild(cut);
-    vol.appendChild(spin);
-    var lab = document.createElement('div'); lab.className = 'lab';
-    lab.innerHTML = '<b>' + ML[v - 1].toFixed(1) + ' mL</b><span>Day ' + DAY[v - 1] + '</span>';
-    vol.appendChild(lab);
-    world.appendChild(vol);
-    vols.push(vol);
+  var V = [], W = 0, H = 0, dpr = 1;
+  var phase = 0, prev = 0, u = 1, t0 = 0, tPhase = 0, playing = false, raf = 0, timer = 0, visible = false;
+
+  function dec(s, T) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); }
+
+  function layout(p, v) { // v: 0..5 -> [x, y, scale, alpha, tumour]
+    var row = (v - 2.5) * 0.158;
+    if (p === 0) return v === 5 ? [0, 0, 1.15, 1, 0] : [0, 0, 1.15, 0, 0];
+    if (p === 1) return v === 5 ? [0, 0, 1.15, 1, 1] : [0, 0, 1.15, 0, 1];
+    if (p === 2) return W < 640 ? [((v % 3) - 1) * 0.31, v < 3 ? -0.2 : 0.18, 0.5, 1, 1] : [row, 0.02, 0.34, 1, 1];
+    if (p === 3) return v === 4 ? [W < 640 ? -0.24 : -0.2, 0, W < 640 ? 0.55 : 0.62, 1, 1] : v === 5 ? [W < 640 ? 0.24 : 0.2, 0, W < 640 ? 0.55 : 0.62, 1, 1] : [row * 1.3, 0.02, 0.3, 0, 1];
+    return v === 5 ? [0, 0.02, 0.8, 1, 1] : [0, 0.02, 0.8, 0, 1];
+  }
+  function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+  function size() {
+    var r = scene.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
   }
 
-  // position of each visit in each phase: [x, y, z, scale, opacity]
-  function place(phase, v) {
-    var x = (v - 3.5) * 150;
-    if (phase === 0) return v === 6 ? [0, 0, 0, 1.75, 1] : [x * 1.4, 0, -60, 0.5, 0];
-    if (phase === 1) return [x, 0, 0, 0.8, 1];
-    if (phase === 2) {
-      if (v === 5) return [-150, 30, 10, 1.4, 1];
-      if (v === 6) return [150, -30, 10, 1.4, 1];
-      return [x * 1.25, 0, -80, 0.7, 0];
+  var buckets = []; for (var i = 0; i < 8; i++) buckets.push([]);
+  function draw(now) {
+    var t = (now - t0) / 1000;
+    u = Math.min(1, (now - tPhase) / 1500);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, W, H);
+    var K = Math.min(H * 0.4, W * 0.42), CX = W / 2, CY = H * 0.5;
+    var yaw = reduce ? 0.6 : t * 0.22 + 0.6, pitch = -0.34;
+    var cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), f = 3.2;
+    var scanH = Math.sin(t * 0.95) * 0.82;
+    var pScan = phase === 0 ? Math.min(1, u * 2) : (prev === 0 ? 1 - Math.min(1, u * 2) : 0);
+    for (var b = 0; b < 8; b++) buckets[b].length = 0;
+    var tum = [], scanPts = [], labels = [];
+
+    for (var v = 0; v < V.length; v++) {
+      var A = layout(prev, v), Bl = layout(phase, v), vis = V[v];
+      var dA = A[3] + Bl[3]; if (dA === 0) continue;
+      var lp = [0, 0, 0, 0, 0], q = ease(u);
+      for (var k = 0; k < 5; k++) lp[k] = A[k] + (Bl[k] - A[k]) * q;
+      if (lp[3] > 0.6 && (phase === 2 || phase === 3) && u > 0.7) labels.push([CX + lp[0] * W, CY + lp[1] * H + lp[2] * K * 1.05, v, (u - 0.7) / 0.3 * lp[3]]);
+      var dim = 1 - 0.3 * lp[4] * (phase >= 1 ? 1 : 0);
+      for (var pass = 0; pass < 2; pass++) {
+        var P = pass ? vis.t : vis.b, n = P.length / 3;
+        for (var j = 0; j < n; j++) {
+          var d = vis.d[pass][j], qq = ease((u - d) / 0.65);
+          var ox = A[0] + (Bl[0] - A[0]) * qq, oy = A[1] + (Bl[1] - A[1]) * qq, s = A[2] + (Bl[2] - A[2]) * qq, al = A[3] + (Bl[3] - A[3]) * qq;
+          if (al < 0.02) continue;
+          var x = P[3 * j] / 120 * s, y = P[3 * j + 1] / 120 * s, z = P[3 * j + 2] / 120 * s;
+          var X = x * cy_ - y * sy_, Y = x * sy_ + y * cy_;
+          var Y2 = Y * cp - z * sp, Z2 = Y * sp + z * cp;
+          var pr = f / (f + Y2 + 1.2);
+          var sx = CX + ox * W + X * pr * K, sy = CY + oy * H - Z2 * pr * K;
+          var depth = 0.55 + 0.45 * (1 - (Y2 + 1) / 2);
+          if (pass === 0) {
+            var bright = vis.bv[j] / 255;
+            if (pScan > 0 && v === 5 && Math.abs(P[3 * j + 2] / 120 - scanH) < 0.045) { scanPts.push(sx, sy); continue; }
+            var a = al * dim * depth * (0.35 + 0.65 * bright);
+            var bi = Math.min(7, Math.floor(a * 8)); buckets[bi].push(sx, sy);
+          } else {
+            var ta = al * (A[4] + (Bl[4] - A[4]) * qq);
+            if (ta < 0.02) continue;
+            var lb = vis.tl[j];
+            tum.push(sx, sy, lb, ta * depth * (lb === 2 ? 0.28 : lb === 3 ? 0.85 : 0.8));
+          }
+        }
+      }
     }
-    return [(v - 3.5) * 150, 0, 0, 0.8, 1];
+    var ps = 1.4;
+    for (b = 0; b < 8; b++) {
+      var arr = buckets[b]; if (!arr.length) continue;
+      cx.fillStyle = 'rgba(238,226,214,' + ((b + 0.5) / 8).toFixed(3) + ')';
+      for (j = 0; j < arr.length; j += 2) cx.fillRect(arr[j], arr[j + 1], ps, ps);
+    }
+    if (scanPts.length) {
+      cx.fillStyle = 'rgba(255,196,150,' + (0.95 * pScan).toFixed(3) + ')';
+      for (j = 0; j < scanPts.length; j += 2) cx.fillRect(scanPts[j] - .4, scanPts[j + 1] - .4, 2, 2);
+    }
+    for (j = 0; j < tum.length; j += 4) {
+      var c = TCOL[tum[j + 2]];
+      cx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + tum[j + 3].toFixed(3) + ')';
+      cx.fillRect(tum[j] - .5, tum[j + 1] - .5, 1.7, 1.7);
+    }
+    cx.globalCompositeOperation = 'source-over';
+
+    if (pScan > 0) ring(CX, CY, K, 1.08, scanH, yaw, cp, sp, f, 'rgba(232,137,74,' + (0.7 * pScan).toFixed(3) + ')', 1, 1, null);
+    if (phase === 4) {
+      for (var r = 0; r < 3; r++) {
+        var pr2 = Math.max(0, Math.min(1, (now - tPhase - 900 - r * 900) / 900));
+        if (pr2 > 0) ring(CX, CY + 0.02 * H, K, 1.02 - r * 0.06, -0.62 + r * 0.42, yaw, cp, sp, f, 'rgba(232,137,74,0.85)', 1.2, ease(pr2), RINGS[r]);
+      }
+    }
+    labels.forEach(function (L) {
+      cx.globalAlpha = Math.max(0, Math.min(1, L[3]));
+      cx.textAlign = 'center';
+      cx.font = '600 13px Inter, system-ui, sans-serif'; cx.fillStyle = '#ffa86e';
+      cx.fillText(ML[L[2]].toFixed(1) + ' mL', L[0], L[1] + 4);
+      cx.font = '500 11px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(214,200,188,.7)';
+      cx.fillText('Day ' + DAY[L[2]], L[0], L[1] + 20);
+      cx.globalAlpha = 1;
+    });
+    if (visible || u < 1) raf = requestAnimationFrame(draw); else raf = 0;
   }
 
-  var phase = -1, timer = null, scan = null, playing = false;
-  var cap = scene.querySelector('.sc-cap span'), num = scene.querySelector('.sc-cap b');
-  var dots = scene.querySelector('.sc-dots');
+  function ring(CX, CY, K, rad, h, yaw, cp, sp, f, col, lw, frac, label) {
+    cx.beginPath();
+    var steps = 90, last = null, end = Math.round(steps * frac);
+    for (var i = 0; i <= end; i++) {
+      var a = i / steps * Math.PI * 2 + yaw * 0.4;
+      var X = Math.cos(a) * rad, Y = Math.sin(a) * rad, z = h;
+      var Y2 = Y * cp - z * sp, Z2 = Y * sp + z * cp, pr = f / (f + Y2 + 1.2);
+      var sx = CX + X * pr * K, sy = CY - Z2 * pr * K;
+      if (i === 0) cx.moveTo(sx, sy); else cx.lineTo(sx, sy);
+      last = [sx, sy];
+    }
+    cx.strokeStyle = col; cx.lineWidth = lw; cx.stroke();
+    if (label && frac >= 1) {
+      var xr = CX + rad * K * 1.02 + 16, yr = CY - (h * cp) * K * (f / (f + 1.2));
+      cx.font = '500 12px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(243,230,218,.9)'; cx.textAlign = 'left';
+      cx.fillText(label, Math.min(xr, W - 150), yr + 4);
+    }
+  }
+
+  function show(p) {
+    prev = phase; phase = p; tPhase = performance.now(); u = 0;
+    num.textContent = '0' + (p + 1); cap.textContent = CAP[p];
+    [].forEach.call(dots.children, function (b, k) { b.classList.toggle('on', k === p); });
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
+  function tick() { show((phase + 1) % 5); timer = setTimeout(tick, DUR[phase]); }
+  function play() { if (playing) return; playing = true; clearTimeout(timer); timer = setTimeout(tick, DUR[phase]); if (!raf) raf = requestAnimationFrame(draw); }
+  function stop() { playing = false; clearTimeout(timer); }
+
   CAP.forEach(function (c, k) {
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c);
     b.addEventListener('click', function () { stop(); scene.dataset.hold = '1'; show(k); });
     dots.appendChild(b);
   });
 
-  function show(p) {
-    phase = p;
-    scene.dataset.phase = p;
-    num.textContent = '0' + (p + 1); cap.textContent = CAP[p];
-    [].forEach.call(dots.children, function (b, k) { b.classList.toggle('on', k === p); });
-    vols.forEach(function (vol, k) {
-      var q = place(p, k + 1);
-      vol.style.transform = 'translate3d(' + q[0] + 'px,' + q[1] + 'px,' + q[2] + 'px) scale(' + q[3] + ')';
-      vol.style.opacity = q[4];
+  fetch('static/data/points.json').then(function (r) { return r.json(); }).then(function (D) {
+    D.visits.forEach(function (v) {
+      var b = dec(v.b, Int8Array), t = dec(v.t, Int8Array);
+      var db = new Float32Array(b.length / 3), dt = new Float32Array(t.length / 3);
+      for (var i = 0; i < db.length; i++) db[i] = Math.random() * 0.35;
+      for (i = 0; i < dt.length; i++) dt[i] = 0.1 + Math.random() * 0.3;
+      V.push({ b: b, bv: dec(v.bv, Uint8Array), t: t, tl: dec(v.tl, Uint8Array), d: [db, dt] });
     });
-    clearInterval(scan); scan = null;
-    var sls = vols[5].querySelectorAll('.sl');
-    [].forEach.call(sls, function (s) { s.classList.remove('on'); });
-    if (p === 0 && !scene.classList.contains('still')) {
-      var k = 0, dir = 1;
-      scan = setInterval(function () {
-        [].forEach.call(sls, function (s) { s.classList.remove('on'); });
-        sls[k].classList.add('on');
-        vols[5].style.setProperty('--k', k);
-        k += dir; if (k >= N - 1 || k <= 0) dir = -dir;
-      }, 110);
-    }
-  }
-
-  var DUR = [5200, 5200, 4600, 6200];
-  function tick() { show((phase + 1) % 4); timer = setTimeout(tick, DUR[phase]); }
-  function play() { if (playing) return; playing = true; clearTimeout(timer); timer = setTimeout(tick, phase < 0 ? 0 : DUR[phase]); }
-  function stop() { playing = false; clearTimeout(timer); }
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    scene.classList.add('still'); show(1); return;
-  }
-  show(0);
-  new IntersectionObserver(function (e) {
-    if (e[0].isIntersecting && !scene.dataset.hold) play(); else stop();
-  }, { threshold: 0.3 }).observe(scene);
+    size(); t0 = performance.now(); tPhase = t0 - 2000;
+    if (reduce) { phase = prev = 2; u = 1; draw(performance.now()); cap.textContent = CAP[2]; num.textContent = '03'; return; }
+    show(0);
+    new IntersectionObserver(function (e) {
+      visible = e[0].isIntersecting;
+      if (visible && !scene.dataset.hold) play(); else if (!visible) { stop(); }
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    }, { threshold: 0.25 }).observe(scene);
+  });
+  window.addEventListener('resize', function () { size(); if (!raf) raf = requestAnimationFrame(draw); });
 })();
