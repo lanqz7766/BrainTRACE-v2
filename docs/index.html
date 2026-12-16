@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0a0807">
+<meta name="theme-color" content="#0a0807" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf8f4" media="(prefers-color-scheme: light)">
+<script>
+(function () {
+  var s = null; try { s = localStorage.getItem('theme'); } catch (e) {}
+  var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  document.documentElement.dataset.theme = s || (light ? 'light' : 'dark');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI</title>
 <meta name="description" content="BrainTRACE v2 evaluates brain MRI reading from initial triage to a fact-scored longitudinal report: 18 datasets, 10,262 single-step questions and 35 multi-visit complete readings, with BrainReader, a radiology agentic harness.">
@@ -32,7 +40,7 @@
 <meta name="citation_publication_date" content="2026">
 <!-- TODO: add citation_arxiv_id and citation_pdf_url once the arXiv identifier exists -->
 
-<link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="static/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,18 +50,26 @@
 
 <nav class="topbar" aria-label="Site">
   <div class="tb-in">
-    <a class="tb-brand" href="#top">BrainTRACE <span>v2</span></a>
+    <a class="tb-brand" href="#top"><img src="static/img/owl_mark.png" alt="" width="30" height="30">BrainTRACE <span>v2</span></a>
+    <div class="tb-right">
     <div class="tb-links">
       <!-- TODO: replace href with the arXiv URL -->
       <a href="#" data-pending>Paper</a>
       <a href="https://github.com/lanqz7766/BrainTRACE-v2">Code</a>
       <a href="#bibtex">BibTeX</a>
     </div>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark">
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    </div>
   </div>
 </nav>
 
 <header id="top">
  <div class="wide">
+ <div class="hero">
+ <div class="hero-text">
   <p class="hero-tag">Preprint · 2026</p>
   <h1>BrainTRACE <em>v2</em></h1>
   <p class="subtitle">Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI</p>
@@ -92,6 +108,16 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-1-1.6c1.3-.7 2-1.6 2.1-2.4H7V7zm7 0h4v4c0 3-1.5 5-4 6l-1-1.6c1.3-.7 2-1.6 2.1-2.4H14V7z"/></svg>BibTeX</a>
   </nav>
  </div>
+ <div class="hero-art" aria-hidden="true">
+  <div class="pc" id="hero-pc"><canvas></canvas></div>
+  <picture>
+    <source srcset="static/img/owl.webp" type="image/webp">
+    <img class="owl" src="static/img/owl.png" width="603" height="640" alt="">
+  </picture>
+ </div>
+ </div>
+ </div>
+ <a class="scroll-cue" href="#scene-sec">Scroll<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 
 <main>
@@ -101,7 +127,7 @@
 </div>
 
 
-<section class="band">
+<section class="band" id="scene-sec">
   <div class="wide">
     <p class="eyebrow"><span>01</span>Agentic reading</p>
     <h2 class="display">One patient, six visits,<br>one report</h2>
@@ -420,6 +446,20 @@ document.getElementById('copy-bib').addEventListener('click', function () {
   if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
   els.forEach(function (e) { io.observe(e); });
+})();
+</script>
+<script>
+(function () {
+  var btn = document.getElementById('theme-btn'), root = document.documentElement;
+  function set(th, save) {
+    root.dataset.theme = th;
+    if (save) { try { localStorage.setItem('theme', th); } catch (e) {} }
+    document.dispatchEvent(new Event('themechange'));
+  }
+  btn.addEventListener('click', function () { set(root.dataset.theme === 'light' ? 'dark' : 'light', true); });
+  var mq = window.matchMedia('(prefers-color-scheme: light)');
+  var onSys = function (e) { var s = null; try { s = localStorage.getItem('theme'); } catch (x) {} if (!s) set(e.matches ? 'light' : 'dark', false); };
+  if (mq.addEventListener) mq.addEventListener('change', onSys); else if (mq.addListener) mq.addListener(onSys);
 })();
 </script>
 <script src="static/js/scene.js"></script>
