@@ -15,6 +15,7 @@ Ruiqi Chen<sup>6</sup> · Shuheng Cao<sup>7</sup> · Xi Xiao<sup>5</sup> · Lian
 </sub></p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.27086"><img src="https://img.shields.io/badge/arXiv-2612.27086-b8460f?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv 2612.27086"></a>
   <a href="https://lanqz7766.github.io/BrainTRACE-v2/"><img src="https://img.shields.io/badge/Project_page-e8894a?style=for-the-badge&logoColor=white" alt="Project page"></a>
   <a href="#citation"><img src="https://img.shields.io/badge/BibTeX-3a2f28?style=for-the-badge" alt="BibTeX"></a>
 </p>
@@ -61,7 +62,10 @@ The task cards, BrainReader, the scoring code and the public-dataset questions w
 @article{lan2026braintracev2,
   title   = {BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI},
   author  = {Lan, Qizhen and Zhang, Hang and Guan, Xiangchen and Duan, Jingwei and Zhao, Yao and Fan, Mengchen and Chen, Ruiqi and Cao, Shuheng and Xiao, Xi and He, Liang and Wang, Yanshan and Jiang, Xiaoqian},
-  journal = {arXiv preprint},
-  year    = {2026}
+  journal = {arXiv preprint arXiv:2612.27086},
+  year    = {2026},
+  eprint  = {2612.27086},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
 }
 ```
