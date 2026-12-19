@@ -63,7 +63,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .btn[data-pending] { color: var(--dim); border-color: var(--line); cursor: default; }
 .btn[data-pending]:hover { border-color: var(--line); }
 
-.tldr { padding: 56px 0 8px; }
+.tldr { padding-top: 56px; padding-bottom: 8px; }
 .tldr p { max-width: 900px; font-size: 1.5rem; line-height: 1.45; font-weight: 400; letter-spacing: -0.015em; color: var(--text2); }
 .tldr b { color: var(--accent); font-weight: 500; }
 
